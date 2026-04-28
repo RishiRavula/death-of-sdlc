@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Death of the SDLC — Rishi Ravula</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg2: #101625;
+      --ink: #f5f7fb;
+      --muted: #aab4c8;
+      --line: rgba(255,255,255,.14);
+      --accent: #7dd3fc;
+      --accent2: #a78bfa;
+      --good: #86efac;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { overflow: hidden; }
+    .deck { height: 100vh; width: 100vw; position: relative; }
+    .slide {
+      position: absolute; inset: 0; padding: 5.5vh 6.5vw; display: none;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(125,211,252,.18), transparent 32%),
+        radial-gradient(circle at 18% 88%, rgba(167,139,250,.16), transparent 38%),
+        linear-gradient(135deg, var(--bg), var(--bg2));
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { color: var(--accent); letter-spacing: .14em; text-transform: uppercase; font-size: 1.05vw; font-weight: 800; margin-bottom: 1.2rem; }
+    h1 { font-size: clamp(56px, 7.6vw, 112px); line-height: .92; margin: 0; letter-spacing: -.065em; }
+    h2 { font-size: clamp(38px, 4.3vw, 66px); line-height: 1; margin: 0 0 2rem; letter-spacing: -.045em; }
+    h3 { font-size: clamp(24px, 2.2vw, 36px); margin: 0 0 1rem; letter-spacing: -.03em; }
+    p, li { font-size: clamp(20px, 1.45vw, 26px); line-height: 1.35; color: var(--muted); }
+    .subtitle { font-size: clamp(23px, 2vw, 34px); color: var(--muted); max-width: 980px; margin-top: 1.4rem; line-height: 1.25; }
+    .meta { margin-top: 3rem; color: var(--muted); font-size: clamp(18px, 1.25vw, 24px); line-height: 1.5; }
+    .grid { display: grid; gap: 1.25rem; }
+    .grid.two { grid-template-columns: 1fr 1fr; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .grid.four { grid-template-columns: repeat(4, 1fr); }
+    .card { border: 1px solid var(--line); background: rgba(255,255,255,.045); border-radius: 28px; padding: 1.4rem; backdrop-filter: blur(14px); box-shadow: 0 28px 80px rgba(0,0,0,.24); }
+    .card strong { color: var(--ink); }
+    .big-number { font-size: clamp(44px, 4vw, 68px); font-weight: 900; letter-spacing: -.05em; margin-bottom: .5rem; }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    .accent2 { color: var(--accent2); }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+    .footer { position: absolute; left: 6.5vw; right: 6.5vw; bottom: 3vh; display: flex; justify-content: space-between; color: rgba(255,255,255,.45); font-size: 14px; }
+    .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: .45rem .8rem; color: var(--muted); margin: .25rem .2rem; font-size: clamp(15px, 1vw, 18px); }
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; gap: 1rem; margin-top: 1.2rem; }
+    .flow .step { border: 1px solid var(--line); border-radius: 24px; padding: 1.3rem; background: rgba(255,255,255,.04); min-height: 180px; position: relative; }
+    .flow .step:not(:last-child)::after { content: "→"; position: absolute; right: -1.05rem; top: 45%; color: var(--accent); font-size: 2rem; font-weight: 900; }
+    .ladder { display: grid; gap: .75rem; }
+    .ladder-row { display: grid; grid-template-columns: 170px 1fr 230px; gap: 1rem; align-items: center; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.04); }
+    .bar { height: 18px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .diagram { min-height: 370px; position: relative; border: 1px solid var(--line); border-radius: 34px; background: rgba(255,255,255,.035); padding: 1.5rem; overflow: hidden; }
+    .node { position: absolute; border: 1px solid var(--line); border-radius: 18px; padding: .8rem 1rem; background: rgba(255,255,255,.07); color: var(--ink); font-weight: 800; font-size: clamp(15px, 1vw, 18px); }
+    .center-node { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 230px; text-align: center; background: linear-gradient(135deg, rgba(125,211,252,.22), rgba(167,139,250,.22)); }
+    .quote { font-size: clamp(34px, 3.5vw, 58px); line-height: 1.08; letter-spacing: -.045em; max-width: 1100px; }
+    .small { font-size: clamp(15px, 1vw, 18px); color: rgba(255,255,255,.55); }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .slide { padding: 8vh 6vw; }
+      .grid.two, .grid.three, .grid.four, .flow { grid-template-columns: 1fr; }
+      .flow .step:not(:last-child)::after { display: none; }
+      .ladder-row { grid-template-columns: 1fr; }
+      .footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide active">
+      <div class="eyebrow">EGRMGMT 551 · Spring 2026</div>
+      <h1>Death of the SDLC</h1>
+      <p class="subtitle">Leading AI-driven software delivery without breaking engineering trust.</p>
+      <div class="meta">Rishi Ravula · Coinbase<br/>AI/Software Engineer & AI DRI · Platform Foundations — Payments Processing</div>
+      <div class="footer"><span>1 / 10</span><span>Use ← → or space</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Organization Overview</div>
+      <h2>Coinbase Platform Foundations supports the systems that payments depend on.</h2>
+      <div class="grid three">
+        <div class="card"><h3>Payment Lifecycle</h3><p>Ledger, transaction records, and payment state machines.</p></div>
+        <div class="card"><h3>Payments Gateway</h3><p>Routing payment methods and rails for reliable fund flows.</p></div>
+        <div class="card"><h3>Payment Review</h3><p>Human-in-the-loop inspection for risk, fraud, and escalation workflows.</p></div>
+      </div>
+      <p class="subtitle">The broader service ecosystem also included rail-specific services and satellite systems across a remote-first, globally distributed engineering organization.</p>
+      <div class="footer"><span>2 / 10</span><span>Organization overview</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Industry Context</div>
+      <h2>AI is changing software work faster than organizations can emotionally process.</h2>
+      <div class="grid two">
+        <div class="card"><h3 class="accent">Competitive pressure</h3><p>Engineering teams are expected to ship faster, reduce toil, improve reliability, and adopt agentic workflows.</p></div>
+        <div class="card"><h3 class="accent2">Human uncertainty</h3><p>Engineers worry about replacement, surveillance, loss of craft, production risk, and unclear accountability.</p></div>
+      </div>
+      <p class="quote">The leadership challenge was not just building AI. It was helping people cross into an AI-native operating model safely.</p>
+      <div class="footer"><span>3 / 10</span><span>Industry-wide change</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Project Description · Before</div>
+      <h2>The old SDLC wasn’t dead. It was drowning.</h2>
+      <div class="grid two">
+        <div class="diagram">
+          <div class="node center-node">Engineer manually reconstructs context</div>
+          <div class="node" style="left:6%;top:10%">Datadog</div>
+          <div class="node" style="right:7%;top:12%">Slack</div>
+          <div class="node" style="left:9%;bottom:14%">Linear</div>
+          <div class="node" style="right:8%;bottom:14%">GitHub</div>
+          <div class="node" style="left:40%;top:8%">Runbooks</div>
+          <div class="node" style="left:38%;bottom:8%">Deploy history</div>
+        </div>
+        <div class="card">
+          <h3>Operational archaeology</h3>
+          <p>An alert came in. An engineer traced a payment lifecycle across services, rails, logs, traces, dashboards, tickets, Slack history, code changes, and runbooks.</p>
+          <p><strong>Result:</strong> hours or days of debugging pulled engineers away from feature development, architecture, and product-driven work.</p>
+        </div>
+      </div>
+      <div class="footer"><span>4 / 10</span><span>Project description</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Project Description · New Model</div>
+      <h2>Per-service agents became living service intelligence.</h2>
+      <div class="flow">
+        <div class="step"><h3>Observe</h3><p>Alerts, logs, traces, Slack, Linear, GitHub, dashboards, deploys.</p></div>
+        <div class="step"><h3>Understand</h3><p>Connect symptoms to service ownership, history, incidents, and code context.</p></div>
+        <div class="step"><h3>Act</h3><p>Create tickets, tag owners, draft PRs, recommend tests, propose remediation.</p></div>
+        <div class="step"><h3>Learn</h3><p>Update runbooks and build an evolving shared context layer.</p></div>
+      </div>
+      <p class="subtitle">The shift was from reactive human investigation to agent-assisted service ownership.</p>
+      <div class="footer"><span>5 / 10</span><span>Agent workflow</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Technical Execution</div>
+      <h2>From copilot to service operator.</h2>
+      <div class="grid two">
+        <div class="card"><h3>Built from scratch</h3><p><span class="pill">LangGraph orchestration</span><span class="pill">Event triggers</span><span class="pill">Kubernetes resilience</span><span class="pill">Hosted execution</span><span class="pill">Local developer mode</span></p></div>
+        <div class="card"><h3>Adoption by design</h3><p>The system had to fit how engineers already worked: GitHub, Slack, Linear, Datadog, internal tools, Codex, Claude Code, Cursor, and local machines.</p></div>
+      </div>
+      <div class="grid four" style="margin-top:1.2rem">
+        <div class="card"><strong>Events</strong><p>Alerts, tickets, requests</p></div>
+        <div class="card"><strong>Agent</strong><p>Reasoning + skills/plugins</p></div>
+        <div class="card"><strong>Artifacts</strong><p>PRs, tickets, runbooks</p></div>
+        <div class="card"><strong>Review</strong><p>Human governance</p></div>
+      </div>
+      <div class="footer"><span>6 / 10</span><span>Technical execution</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Safe Execution</div>
+      <h2>Autonomy with accountable checkpoints.</h2>
+      <div class="ladder">
+        <div class="ladder-row"><strong class="good">Low risk</strong><span>Search, summarize, link evidence, compare to past incidents</span><span>Agent-led</span></div>
+        <div class="ladder-row"><strong class="warn">Medium risk</strong><span>Create Linear tickets, draft runbooks, draft PRs, recommend tests</span><span>Human review</span></div>
+        <div class="ladder-row"><strong class="danger">High risk</strong><span>Merge, deploy, rollback, payment behavior changes, risk-sensitive decisions</span><span>Human approval required</span></div>
+      </div>
+      <p class="subtitle">The goal was not blind trust. It was calibrated trust in a critical payments environment.</p>
+      <div class="footer"><span>7 / 10</span><span>Guardrails</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Project Assessment</div>
+      <h2>Impact at scale, metrics anonymized.</h2>
+      <div class="grid four">
+        <div class="card"><div class="big-number">6–48h</div><p>Representative debugging loop before</p></div>
+        <div class="card"><div class="big-number accent">5–30m</div><p>Representative debugging loop after</p></div>
+        <div class="card"><div class="big-number good">↑</div><p>SLO health improved directionally</p></div>
+        <div class="card"><div class="big-number good">↓</div><p>Severe incidents decreased directionally</p></div>
+      </div>
+      <div class="grid two" style="margin-top:1.2rem">
+        <div class="card"><h3>Manual context gathering</h3><div class="bar"><span style="width:28%"></span></div><p>Reduced as agents synthesized service intelligence.</p></div>
+        <div class="card"><h3>Agent-assisted PRs / tickets</h3><div class="bar"><span style="width:82%"></span></div><p>Increased as maintenance became reviewable artifacts.</p></div>
+      </div>
+      <p class="small">Specific production metrics, service names, incident counts, and internal efficiency figures are intentionally omitted due to the sensitivity of Coinbase payments infrastructure.</p>
+      <div class="footer"><span>8 / 10</span><span>Project assessment</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Self-Assessment</div>
+      <h2>The hard part was human.</h2>
+      <div class="grid three">
+        <div class="card"><h3>Strength</h3><p>Empathy for resistance. I understood the anxiety because I was also close to the engineer experience: proving value, protecting craft, and adapting quickly.</p></div>
+        <div class="card"><h3>Growth</h3><p>I initially over-indexed on technical proof. A working system is not the same as an adopted system.</p></div>
+        <div class="card"><h3>Feedback</h3><p>Informal leadership feedback emphasized professional execution, clear metrics, strong planning, stakeholder involvement, and mature resistance management.</p></div>
+      </div>
+      <p class="quote">If this transformation was going to happen, I wanted to help shape it ethically and safely.</p>
+      <div class="footer"><span>9 / 10</span><span>Self-assessment</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">Key Takeaways</div>
+      <h2>The SDLC is not gone. It is being reborn.</h2>
+      <div class="grid two">
+        <div class="card"><h3>What changed</h3><p>AI moved engineering judgment upstream: from manual debugging and context gathering toward architecture, review, governance, and system design.</p></div>
+        <div class="card"><h3>What leadership required</h3><p>Capability was not enough. Adoption required trust, psychological safety, clear metrics, visible guardrails, and social proof.</p></div>
+      </div>
+      <p class="quote">Engineers matter more, not less, when intelligent systems begin to operate inside the software lifecycle.</p>
+      <div class="footer"><span>10 / 10</span><span>Q&A</span></div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let index = 0;
+    function show(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, n) => s.classList.toggle('active', n === index));
+      history.replaceState(null, '', `#${index + 1}`);
+    }
+    function next() { show(index + 1); }
+    function prev() { show(index - 1); }
+    window.addEventListener('keydown', e => {
+      if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) next();
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) prev();
+    });
+    window.addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      next();
+    });
+    const start = parseInt(location.hash.replace('#',''), 10);
+    if (!Number.isNaN(start)) show(start - 1);
+  </script>
+</body>
+</html>
