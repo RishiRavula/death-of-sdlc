@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Death of the SDLC — Chart Drafts</title>
+  <title>Death of the SDLC — Rishi Ravula</title>
   <style>
     :root {
       --bg: #f8f6f1;
       --surface: #fffdf8;
-      --surface2: #eee8db;
+      --surface2: #efe8da;
       --ink: #0b1220;
       --muted: #596274;
       --line: rgba(0,26,87,.18);
@@ -17,473 +17,789 @@
       --good: #227a4d;
       --warn: #9a5b00;
       --danger: #a13d3d;
-      --shadow: 0 24px 80px rgba(0,26,87,.12);
-      --radius: 22px;
+      --gray: #b5bdc9;
+      --shadow: 0 24px 70px rgba(0,26,87,.11);
+      --radius: 24px;
       --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --serif: Georgia, "Times New Roman", serif;
     }
+
     * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); }
-    body {
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); }
+    body { overflow: hidden; }
+
+    .deck { position: relative; width: 100vw; height: 100vh; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      padding: 7.2vh 6.8vw 5.4vh;
       background:
-        radial-gradient(circle at 92% 2%, rgba(0,26,87,.08), transparent 28%),
+        radial-gradient(circle at 92% 0%, rgba(0,26,87,.075), transparent 30%),
         linear-gradient(135deg, var(--bg), var(--surface2));
-      padding: 48px 28px 80px;
     }
-    .wrap { width: min(1320px, 100%); margin: 0 auto; }
-    header { margin-bottom: 34px; }
-    .eyebrow { color: var(--accent); letter-spacing: .15em; text-transform: uppercase; font-size: 13px; font-weight: 900; margin-bottom: 14px; }
-    h1 { font-size: clamp(42px, 6vw, 80px); line-height: .95; margin: 0; letter-spacing: -.06em; max-width: 980px; }
-    h2 { font-size: clamp(28px, 3.2vw, 48px); line-height: 1.04; margin: 0 0 18px; letter-spacing: -.045em; }
-    h3 { font-size: 24px; line-height: 1.1; margin: 0 0 10px; letter-spacing: -.03em; }
-    p, li { font-size: 18px; line-height: 1.42; color: var(--muted); }
-    .sub { font-size: 22px; max-width: 900px; color: var(--muted); line-height: 1.35; }
-    .chart-card {
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-inner {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-size: clamp(12px, .9vw, 15px);
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(58px, 7vw, 108px);
+      line-height: .93;
+      letter-spacing: -.065em;
+      max-width: 1060px;
+    }
+
+    h2 {
+      margin: 0 0 26px;
+      font-size: clamp(36px, 4.25vw, 66px);
+      line-height: 1.02;
+      letter-spacing: -.052em;
+      max-width: 1180px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: clamp(21px, 1.8vw, 30px);
+      line-height: 1.08;
+      letter-spacing: -.03em;
+    }
+
+    p, li {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(17px, 1.28vw, 23px);
+      line-height: 1.38;
+    }
+
+    strong { color: var(--ink); }
+    .subtitle {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: clamp(22px, 1.9vw, 32px);
+      line-height: 1.25;
+      max-width: 990px;
+    }
+
+    .meta {
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.15vw, 22px);
+      line-height: 1.48;
+    }
+
+    .brand-row {
+      display: grid;
+      grid-template-columns: 1fr 235px;
+      gap: 42px;
+      align-items: start;
+    }
+
+    .duke-logo-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 34px;
-      margin: 28px 0;
+      border-radius: 20px;
+      padding: 22px;
       box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .chart-header {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 24px;
+      justify-content: center;
+      align-items: center;
+      min-height: 130px;
     }
-    .tag {
-      display: inline-block;
-      background: rgba(0,26,87,.08);
-      color: var(--accent);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 13px;
-      white-space: nowrap;
+
+    .duke-logo-card img {
+      display: block;
+      max-width: 170px;
+      height: auto;
     }
+
     .grid { display: grid; gap: 18px; }
     .grid.two { grid-template-columns: 1fr 1fr; }
     .grid.three { grid-template-columns: repeat(3, 1fr); }
-    .note {
-      margin-top: 18px;
-      font-size: 14px;
-      color: rgba(89,98,116,.85);
-      border-top: 1px solid var(--line);
-      padding-top: 14px;
-    }
-    .muted { color: var(--muted); }
-    .accent { color: var(--accent); }
-    .good { color: var(--good); }
-    .warn { color: var(--warn); }
-    .danger { color: var(--danger); }
+    .grid.four { grid-template-columns: repeat(4, 1fr); }
 
-    /* Option 1 */
-    .range-bars { display: grid; gap: 22px; margin-top: 12px; }
-    .range-row { display: grid; grid-template-columns: 260px 1fr 150px; gap: 18px; align-items: center; }
-    .range-label { font-weight: 850; font-size: 18px; }
-    .range-track { height: 34px; background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; position: relative; }
-    .range-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-    .range-fill.after { background: linear-gradient(90deg, var(--good), #69b98b); }
-    .range-value { font-size: 18px; font-weight: 900; color: var(--ink); }
-    .compression-callout {
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px;
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.tight { padding: 20px; }
+
+    .quote {
       margin-top: 26px;
+      font-family: var(--serif);
+      color: var(--ink);
+      font-size: clamp(30px, 3vw, 50px);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+      max-width: 1120px;
     }
+
+    .pill {
+      display: inline-block;
+      border: 1px solid var(--line);
+      background: rgba(0,26,87,.04);
+      border-radius: 999px;
+      padding: 8px 12px;
+      margin: 4px 3px;
+      color: var(--muted);
+      font-size: clamp(13px, .95vw, 16px);
+      font-weight: 800;
+    }
+
+    .footer {
+      position: absolute;
+      left: 6.8vw;
+      right: 6.8vw;
+      bottom: 3vh;
+      display: flex;
+      justify-content: space-between;
+      color: rgba(89,98,116,.72);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 12px;
+      color: rgba(89,98,116,.86);
+      font-size: clamp(12px, .9vw, 14px);
+      line-height: 1.35;
+    }
+
+    .svg-box {
+      background: #fbf8f1;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .axis { stroke: rgba(0,26,87,.36); stroke-width: 2; }
+    .gridline { stroke: rgba(0,26,87,.10); stroke-width: 1; }
+    .label { fill: var(--muted); font-size: 14px; font-weight: 750; }
+    .label-small { fill: var(--muted); font-size: 12px; font-weight: 700; }
+    .title-label { fill: var(--ink); font-size: 18px; font-weight: 900; }
+    .callout-label { fill: var(--ink); font-size: 14px; font-weight: 900; }
+    .accent-fill { fill: var(--accent); }
+    .accent-stroke { stroke: var(--accent); }
+    .good-fill { fill: var(--good); }
+    .good-stroke { stroke: var(--good); }
+    .muted-fill { fill: var(--gray); }
+    .soft-fill { fill: #f2ecdf; }
+    .white-fill { fill: #fffdf8; }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
     .metric {
-      border: 1px solid var(--line); border-radius: 22px; background: rgba(0,26,87,.04);
-      padding: 22px; text-align: center;
+      text-align: center;
+      background: rgba(0,26,87,.04);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 17px;
     }
-    .metric .num { font-size: 48px; font-weight: 950; letter-spacing: -.06em; color: var(--accent); }
+
+    .metric .num {
+      color: var(--accent);
+      font-size: clamp(34px, 3.8vw, 58px);
+      font-weight: 950;
+      letter-spacing: -.06em;
+      line-height: .95;
+      margin-bottom: 6px;
+    }
+
     .metric.after .num { color: var(--good); }
-    .arrow { font-size: 40px; font-weight: 900; color: var(--accent); }
+    .metric p { font-size: clamp(13px, 1vw, 16px); }
+    .arrow { color: var(--accent); font-size: 34px; font-weight: 950; }
 
-    /* Option 2 */
-    .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    .hub-diagram {
-      min-height: 430px; position: relative; border: 1px solid var(--line);
-      border-radius: 24px; background: rgba(238,232,219,.42); overflow: hidden;
+    .legend {
+      display: flex;
+      gap: 22px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 850;
     }
-    .node {
-      position: absolute; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
-      background: var(--surface); box-shadow: 0 8px 24px rgba(0,26,87,.08);
-      font-weight: 850; font-size: 14px; z-index: 2;
-    }
-    .hub {
-      left: 50%; top: 50%; transform: translate(-50%,-50%);
-      width: 230px; min-height: 92px; display: flex; align-items: center; justify-content: center;
-      text-align: center; background: var(--accent); color: white; border-color: transparent;
-    }
-    .hub.after { background: var(--good); }
-    .line {
-      position: absolute; height: 2px; background: rgba(0,26,87,.22); transform-origin: left center; z-index: 1;
-    }
-    .output-node { background: rgba(34,122,77,.08); border-color: rgba(34,122,77,.28); }
-    .caption { font-size: 15px; color: var(--muted); margin-top: 12px; }
 
-    /* Option 3 */
-    .maturity {
-      height: 440px; position: relative; border-left: 2px solid var(--line); border-bottom: 2px solid var(--line);
-      margin: 30px 40px 20px 64px;
-      background: linear-gradient(to top, rgba(0,26,87,.04), transparent);
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .axis-y { position: absolute; left: -55px; top: 8px; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 850; color: var(--muted); }
-    .axis-x { position: absolute; right: 10px; bottom: -38px; font-weight: 850; color: var(--muted); }
-    .curve {
-      position: absolute; left: 10%; bottom: 18%; width: 78%; height: 58%;
-    }
-    .curve svg { width: 100%; height: 100%; overflow: visible; }
-    .stage {
-      position: absolute; width: 170px; padding: 13px; background: var(--surface);
-      border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,26,87,.1);
-    }
-    .stage strong { display: block; color: var(--accent); margin-bottom: 4px; }
-    .stage p { font-size: 13px; margin: 0; }
-    .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); position: absolute; box-shadow: 0 0 0 8px rgba(0,26,87,.08); }
 
-    /* Option 4 */
-    .line-chart {
-      height: 460px; position: relative; margin: 20px 20px 10px 54px;
-      border-left: 2px solid var(--line); border-bottom: 2px solid var(--line);
-      background:
-        linear-gradient(to top, rgba(0,26,87,.055) 1px, transparent 1px);
-      background-size: 100% 20%;
+    .legend-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
     }
-    .line-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .legend { display: flex; gap: 18px; justify-content: center; margin-top: 14px; }
-    .legend-item { display: flex; gap: 8px; align-items: center; font-weight: 800; color: var(--muted); }
-    .legend-line { width: 34px; height: 4px; border-radius: 999px; background: var(--accent); }
-    .legend-line.trust { background: var(--good); }
-    .phase-labels { display: grid; grid-template-columns: repeat(5, 1fr); margin-left: 54px; margin-right: 20px; gap: 4px; }
-    .phase-labels span { text-align: center; color: var(--muted); font-size: 13px; font-weight: 800; }
-    .y-label { position: absolute; left: -42px; color: var(--muted); font-size: 12px; font-weight: 800; }
-    .y100 { top: -4px; } .y75 { top: 23%; } .y50 { top: 48%; } .y25 { top: 73%; } .y0 { bottom: -5px; }
 
-    /* Option 5 */
-    .matrix {
-      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-      min-height: 520px; border: 2px solid var(--line); border-radius: 24px; overflow: hidden; position: relative;
+    .legend-dot.gray { background: var(--gray); }
+    .legend-line {
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--accent);
     }
-    .quadrant { padding: 24px; border: 1px solid var(--line); background: rgba(238,232,219,.36); }
-    .quadrant h3 { font-size: 19px; color: var(--muted); }
-    .concern {
-      display: inline-block; margin: 7px 5px 0 0; padding: 9px 11px; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--surface); font-weight: 850; font-size: 14px;
-    }
-    .matrix-label {
-      position: absolute; font-weight: 950; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: 12px;
-    }
-    .matrix-top { top: 10px; left: 50%; transform: translateX(-50%); }
-    .matrix-bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
-    .matrix-left { left: 10px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
-    .matrix-right { right: 10px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+    .legend-line.good { background: var(--good); }
 
-    /* Option 6 */
-    .artifact-bars { display: grid; gap: 16px; }
-    .artifact-row { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 14px; align-items: center; }
-    .artifact-label { font-weight: 850; }
-    .paired-bar { height: 26px; background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-    .paired-bar span { display: block; height: 100%; background: #a8b3c4; border-radius: 999px; }
-    .paired-bar.after span { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-    .column-labels { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 14px; margin-bottom: 8px; font-weight: 950; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
+    .impact-layout {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      background: rgba(0,26,87,.08);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 12px;
+    }
+
+    .quadrant {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 17px;
+      min-height: 160px;
+    }
+
+    .quadrant .q-title {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      font-weight: 950;
+      margin-bottom: 9px;
+    }
+
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--line);
+      background: rgba(0,26,87,.04);
+      border-radius: 999px;
+      padding: 7px 9px;
+      margin: 3px 2px;
+      color: var(--ink);
+      font-size: clamp(11px, .82vw, 13px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .q-note {
+      margin-top: 9px;
+      font-size: clamp(12px, .9vw, 14px);
+      line-height: 1.3;
+    }
+
+    .section-label {
+      color: var(--muted);
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dense-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .dense-list div {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--muted);
+      font-size: clamp(16px, 1.15vw, 21px);
+      line-height: 1.32;
+    }
+
+    .check {
+      color: var(--accent);
+      font-weight: 950;
+    }
 
     @media (max-width: 900px) {
-      body { padding: 28px 16px 60px; }
-      .chart-header, .grid.two, .grid.three, .before-after, .compression-callout { grid-template-columns: 1fr; display: grid; }
-      .grid.four { grid-template-columns: 1fr 1fr; }
-      .range-row, .artifact-row, .column-labels { grid-template-columns: 1fr; }
-      .hub-diagram { min-height: 360px; }
-      .matrix { grid-template-columns: 1fr; grid-template-rows: auto; }
-      .matrix-label { display: none; }
+      body { overflow: auto; }
+      .slide {
+        position: relative;
+        display: flex !important;
+        min-height: 100vh;
+        padding: 90px 22px 62px;
+      }
+      .slide:not(.active) { display: none !important; }
+      .brand-row, .grid.two, .grid.three, .grid.four, .impact-layout, .metric-row {
+        grid-template-columns: 1fr;
+      }
+      .duke-logo-card { width: fit-content; }
+      .matrix-grid { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); justify-self: center; }
+      .footer { left: 22px; right: 22px; }
+    }
+
+    @media print {
+      body { overflow: visible; }
+      .slide {
+        position: relative;
+        display: flex !important;
+        min-height: 100vh;
+        page-break-after: always;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="eyebrow">Death of the SDLC · Draft chart concepts</div>
-      <h1>Formal chart options for the Duke Executive deck</h1>
-      <p class="sub">These are visual drafts only. The data is intentionally anonymized, representative, or indexed so you can approve the visual direction before we replace or revise slides.</p>
-    </header>
-
-    <section class="chart-card" id="chart1">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Option 1 · Project Assessment</div>
-          <h2>Debugging Cycle Time Compression</h2>
-          <p>Best candidate for Slide 8. This is the clearest quantified impact: repeatable debugging workflows moved from hours/days to minutes.</p>
-        </div>
-        <span class="tag">Horizontal before/after bar chart</span>
-      </div>
-
-      <div class="range-bars">
-        <div class="range-row">
-          <div class="range-label">Manual SDLC investigation</div>
-          <div class="range-track"><div class="range-fill" style="width: 96%"></div></div>
-          <div class="range-value">6–48 hrs</div>
-        </div>
-        <div class="range-row">
-          <div class="range-label">Agent-assisted investigation</div>
-          <div class="range-track"><div class="range-fill after" style="width: 12%"></div></div>
-          <div class="range-value">5–30 min</div>
+  <main class="deck" id="deck">
+    <section class="slide active">
+      <div class="slide-inner">
+        <div class="brand-row">
+          <div>
+            <div class="eyebrow">EGRMGMT 551 · Spring 2026</div>
+            <h1>Death of the SDLC</h1>
+            <p class="subtitle">Leading AI-driven software delivery without breaking engineering trust.</p>
+            <div class="meta">Rishi Ravula · Coinbase<br/>AI/Software Engineer & AI DRI · Platform Foundations — Payments Processing</div>
+          </div>
+          <div class="duke-logo-card">
+            <img src="data:image/png;base64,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" alt="Duke Master of Engineering Management logo" />
+          </div>
         </div>
       </div>
-
-      <div class="compression-callout">
-        <div class="metric"><div class="num">6–48h</div><p>Representative debugging loop before</p></div>
-        <div class="arrow">→</div>
-        <div class="metric after"><div class="num">5–30m</div><p>Representative debugging loop after</p></div>
-      </div>
-
-      <p class="note">Suggested label: “Representative anonymized magnitude for repeatable debugging workflows; exact internal metrics omitted.”</p>
+      <div class="footer"><span>1 / 10</span><span>Use ← → or space</span></div>
     </section>
 
-    <section class="chart-card" id="chart2">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Option 2 · Project Description</div>
-          <h2>Service Context Fragmentation Before vs. After</h2>
-          <p>Best candidate for Slide 4 or Slide 5. This shows that the bottleneck was not code generation; it was unifying scattered service intelligence.</p>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Organization Overview</div>
+        <h2>Coinbase Platform Foundations supports the systems that payments depend on.</h2>
+        <div class="grid three">
+          <div class="card"><h3>Payment Lifecycle</h3><p>Ledger, transaction records, and payment state machines.</p></div>
+          <div class="card"><h3>Payments Gateway</h3><p>Routing payment methods and rails for reliable fund flows.</p></div>
+          <div class="card"><h3>Payment Review</h3><p>Human-in-the-loop inspection for risk, fraud, and escalation workflows.</p></div>
         </div>
-        <span class="tag">Hub-and-spoke system diagram</span>
+        <p class="subtitle">The broader ecosystem included rail-specific services and satellite systems across a remote-first, globally distributed engineering organization with junior through staff-level engineers.</p>
       </div>
-
-      <div class="before-after">
-        <div>
-          <h3>Before: human synthesis</h3>
-          <div class="hub-diagram">
-            <div class="node hub">Engineer manually reconstructs context</div>
-            <div class="node" style="left:6%;top:9%">Datadog</div>
-            <div class="node" style="right:6%;top:10%">Slack</div>
-            <div class="node" style="left:8%;top:42%">Linear</div>
-            <div class="node" style="right:8%;top:42%">GitHub</div>
-            <div class="node" style="left:9%;bottom:12%">Runbooks</div>
-            <div class="node" style="right:7%;bottom:12%">Deploy history</div>
-            <div class="line" style="left:25%;top:20%;width:31%;transform:rotate(25deg)"></div>
-            <div class="line" style="right:25%;top:22%;width:31%;transform:rotate(155deg)"></div>
-            <div class="line" style="left:26%;top:48%;width:28%;transform:rotate(2deg)"></div>
-            <div class="line" style="right:26%;top:49%;width:28%;transform:rotate(178deg)"></div>
-            <div class="line" style="left:26%;bottom:22%;width:31%;transform:rotate(-25deg)"></div>
-            <div class="line" style="right:25%;bottom:22%;width:31%;transform:rotate(205deg)"></div>
-          </div>
-          <p class="caption">Manual lookup across tools created operational archaeology.</p>
-        </div>
-
-        <div>
-          <h3>After: service intelligence layer</h3>
-          <div class="hub-diagram">
-            <div class="node hub after">Per-service agent intelligence layer</div>
-            <div class="node" style="left:5%;top:8%">Datadog</div>
-            <div class="node" style="left:5%;top:31%">Slack</div>
-            <div class="node" style="left:5%;top:54%">Linear</div>
-            <div class="node" style="left:5%;bottom:8%">GitHub</div>
-            <div class="node output-node" style="right:5%;top:9%">Ticket</div>
-            <div class="node output-node" style="right:5%;top:32%">PR</div>
-            <div class="node output-node" style="right:5%;top:55%">Runbook</div>
-            <div class="node output-node" style="right:5%;bottom:8%">Owner alert</div>
-            <div class="line" style="left:24%;top:17%;width:26%;transform:rotate(20deg)"></div>
-            <div class="line" style="left:24%;top:38%;width:26%;transform:rotate(8deg)"></div>
-            <div class="line" style="left:24%;top:61%;width:26%;transform:rotate(-8deg)"></div>
-            <div class="line" style="left:24%;bottom:17%;width:26%;transform:rotate(-20deg)"></div>
-            <div class="line" style="left:56%;top:17%;width:25%;transform:rotate(-20deg)"></div>
-            <div class="line" style="left:56%;top:39%;width:25%;transform:rotate(-8deg)"></div>
-            <div class="line" style="left:56%;top:61%;width:25%;transform:rotate(8deg)"></div>
-            <div class="line" style="left:56%;bottom:17%;width:25%;transform:rotate(20deg)"></div>
-          </div>
-          <p class="caption">Agents turned scattered signals into reviewable engineering artifacts.</p>
-        </div>
-      </div>
-      <p class="note">Suggested placement: replace the current Slide 4 diagram, or use the “after” version as Slide 5’s central visual.</p>
+      <div class="footer"><span>2 / 10</span><span>Organization overview</span></div>
     </section>
 
-    <section class="chart-card" id="chart3">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Option 3 · Technical Execution</div>
-          <h2>Agent Maturity Curve</h2>
-          <p>Best candidate for Slide 5 or 6. This explains how autonomy increased safely as service understanding improved.</p>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Industry Context</div>
+        <h2>AI is changing software work faster than organizations can emotionally process.</h2>
+        <div class="grid two">
+          <div class="card"><h3>Competitive pressure</h3><p>Ship faster, reduce toil, improve reliability, and adopt agentic workflows while staying technically competitive.</p></div>
+          <div class="card"><h3>Human uncertainty</h3><p>Engineers worry about replacement, surveillance, loss of craft, production risk, and unclear accountability.</p></div>
         </div>
-        <span class="tag">Maturity curve</span>
+        <p class="quote">The leadership challenge was not just building AI. It was helping people cross into an AI-native operating model safely.</p>
       </div>
+      <div class="footer"><span>3 / 10</span><span>Industry-wide change</span></div>
+    </section>
 
-      <div class="maturity">
-        <div class="axis-y">Agent autonomy / service understanding</div>
-        <div class="axis-x">Project maturity over time</div>
-        <div class="curve">
-          <svg viewBox="0 0 900 300" preserveAspectRatio="none">
-            <path d="M 20 250 C 180 230, 220 190, 330 170 C 470 145, 500 95, 620 78 C 740 60, 760 32, 875 24" fill="none" stroke="#001a57" stroke-width="8" stroke-linecap="round"/>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Project Description · Before</div>
+        <h2>The old SDLC wasn’t dead. It was drowning.</h2>
+        <div class="grid two">
+          <div class="svg-box">
+            <svg viewBox="0 0 560 420" role="img" aria-label="Manual context reconstruction diagram">
+              <defs>
+                <marker id="arrowOld" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L9,3 z" fill="rgba(0,26,87,.38)" />
+                </marker>
+              </defs>
+              <rect x="196" y="162" width="168" height="96" rx="20" class="accent-fill"/>
+              <text x="280" y="200" text-anchor="middle" fill="#fffdf8" font-size="16" font-weight="900">Engineer</text>
+              <text x="280" y="224" text-anchor="middle" fill="#fffdf8" font-size="13" font-weight="700">manually reconstructs</text>
+
+              <g stroke="rgba(0,26,87,.38)" stroke-width="2.5" marker-end="url(#arrowOld)">
+                <line x1="132" y1="70" x2="198" y2="174"/>
+                <line x1="428" y1="70" x2="362" y2="174"/>
+                <line x1="106" y1="210" x2="194" y2="210"/>
+                <line x1="454" y1="210" x2="366" y2="210"/>
+                <line x1="132" y1="350" x2="198" y2="246"/>
+                <line x1="428" y1="350" x2="362" y2="246"/>
+              </g>
+
+              <g>
+                <rect x="64" y="38" width="136" height="48" rx="14" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+                <text x="132" y="68" text-anchor="middle" class="callout-label">Datadog</text>
+                <rect x="360" y="38" width="136" height="48" rx="14" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+                <text x="428" y="68" text-anchor="middle" class="callout-label">Slack</text>
+                <rect x="38" y="186" width="136" height="48" rx="14" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+                <text x="106" y="216" text-anchor="middle" class="callout-label">Linear</text>
+                <rect x="386" y="186" width="136" height="48" rx="14" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+                <text x="454" y="216" text-anchor="middle" class="callout-label">GitHub</text>
+                <rect x="64" y="326" width="136" height="48" rx="14" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+                <text x="132" y="356" text-anchor="middle" class="callout-label">Runbooks</text>
+                <rect x="360" y="326" width="136" height="48" rx="14" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+                <text x="428" y="356" text-anchor="middle" class="callout-label">Deploys</text>
+              </g>
+            </svg>
+          </div>
+          <div class="card">
+            <h3>Operational archaeology</h3>
+            <p>An alert came in through Datadog. An engineer then traced a payment lifecycle across services, rails, logs, traces, dashboards, tickets, Slack history, code changes, deployment history, and runbooks.</p>
+            <br/>
+            <p><strong>Result:</strong> hours or days of debugging pulled engineers away from feature development, architecture, and product-driven work.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>4 / 10</span><span>Project description</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Project Description · New Model</div>
+        <h2>Per-service agents matured into living service intelligence.</h2>
+        <div class="svg-box">
+          <svg viewBox="0 0 1100 500" role="img" aria-label="Agent maturity curve">
+            <line x1="90" y1="420" x2="1030" y2="420" class="axis"/>
+            <line x1="90" y1="420" x2="90" y2="70" class="axis"/>
+            <text x="560" y="472" text-anchor="middle" class="label">Project maturity over time</text>
+            <text x="32" y="245" text-anchor="middle" class="label" transform="rotate(-90 32 245)">Autonomy / service understanding</text>
+            <path d="M 130 370 C 260 345, 315 300, 420 276 C 550 248, 610 195, 735 164 C 850 137, 900 98, 990 84"
+                  fill="none" stroke="#001a57" stroke-width="8" stroke-linecap="round"/>
+            <g>
+              <circle cx="150" cy="365" r="11" class="accent-fill"/>
+              <rect x="118" y="270" width="180" height="72" rx="18" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+              <text x="208" y="298" text-anchor="middle" class="callout-label">Assistant</text>
+              <text x="208" y="322" text-anchor="middle" class="label-small">Summarize context</text>
+
+              <circle cx="410" cy="278" r="11" class="accent-fill"/>
+              <rect x="330" y="182" width="190" height="82" rx="18" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+              <text x="425" y="212" text-anchor="middle" class="callout-label">Investigator</text>
+              <text x="425" y="236" text-anchor="middle" class="label-small">Explore logs, traces, code</text>
+
+              <circle cx="720" cy="168" r="11" class="accent-fill"/>
+              <rect x="640" y="78" width="196" height="76" rx="18" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+              <text x="738" y="108" text-anchor="middle" class="callout-label">Operator</text>
+              <text x="738" y="132" text-anchor="middle" class="label-small">Draft tickets and PRs</text>
+
+              <circle cx="982" cy="86" r="11" class="accent-fill"/>
+              <rect x="828" y="18" width="230" height="58" rx="18" class="white-fill" stroke="rgba(0,26,87,.18)"/>
+              <text x="943" y="44" text-anchor="middle" class="callout-label">Service memory</text>
+              <text x="943" y="64" text-anchor="middle" class="label-small">Learn recurring patterns</text>
+            </g>
+            <text x="130" y="446" text-anchor="middle" class="label-small">Prototype</text>
+            <text x="420" y="446" text-anchor="middle" class="label-small">Pilot</text>
+            <text x="720" y="446" text-anchor="middle" class="label-small">Rollout</text>
+            <text x="990" y="446" text-anchor="middle" class="label-small">Scale</text>
           </svg>
         </div>
-        <div class="dot" style="left:12%;bottom:19%"></div>
-        <div class="stage" style="left:4%;bottom:25%"><strong>Assistant</strong><p>Summarizes context and answers prompts.</p></div>
-        <div class="dot" style="left:35%;bottom:40%"></div>
-        <div class="stage" style="left:29%;bottom:47%"><strong>Investigator</strong><p>Explores logs, traces, incidents, and code.</p></div>
-        <div class="dot" style="left:62%;bottom:62%"></div>
-        <div class="stage" style="left:55%;bottom:68%"><strong>Operator</strong><p>Opens tickets, drafts PRs, updates runbooks.</p></div>
-        <div class="dot" style="left:84%;bottom:78%"></div>
-        <div class="stage" style="left:73%;bottom:82%"><strong>Service memory</strong><p>Learns recurring patterns and improves over time.</p></div>
+        <p class="subtitle">The shift was from reactive human investigation to agent-assisted service ownership: observe, understand, act, and learn.</p>
       </div>
-      <p class="note">Suggested speaker point: “Autonomy was not a binary switch; it was earned through service-specific context, guardrails, and human feedback.”</p>
+      <div class="footer"><span>5 / 10</span><span>Agent maturity</span></div>
     </section>
 
-    <section class="chart-card" id="chart4">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Option 4 · Self-Assessment / Management Lesson</div>
-          <h2>Technology vs. Trust Adoption Curve</h2>
-          <p>Best candidate for Slide 9. This supports the core reflection: a working system is not the same as an adopted system.</p>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Technical Execution</div>
+        <h2>From copilot to service operator.</h2>
+        <div class="grid two">
+          <div class="card">
+            <h3>Built from scratch</h3>
+            <p>
+              <span class="pill">LangGraph orchestration</span>
+              <span class="pill">Event triggers</span>
+              <span class="pill">Kubernetes resilience</span>
+              <span class="pill">Hosted execution</span>
+              <span class="pill">Local developer mode</span>
+            </p>
+          </div>
+          <div class="card">
+            <h3>Adoption by design</h3>
+            <p>The system had to fit how engineers already worked: GitHub, Slack, Linear, Datadog, internal tools, Codex, Claude Code, Cursor, and local machines.</p>
+          </div>
         </div>
-        <span class="tag">Indexed dual-line chart</span>
+        <div class="grid four" style="margin-top:18px">
+          <div class="card tight"><h3>Events</h3><p>Alerts, tickets, requests</p></div>
+          <div class="card tight"><h3>Agent</h3><p>Reasoning + skills/plugins</p></div>
+          <div class="card tight"><h3>Artifacts</h3><p>PRs, tickets, runbooks</p></div>
+          <div class="card tight"><h3>Review</h3><p>Human governance</p></div>
+        </div>
       </div>
-
-      <div class="line-chart">
-        <span class="y-label y100">100</span>
-        <span class="y-label y75">75</span>
-        <span class="y-label y50">50</span>
-        <span class="y-label y25">25</span>
-        <span class="y-label y0">0</span>
-        <svg viewBox="0 0 1000 460" preserveAspectRatio="none">
-          <polyline points="80,360 270,260 465,138 655,70 880,25" fill="none" stroke="#001a57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="80,410 270,390 465,300 655,210 880,115" fill="none" stroke="#227a4d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <g fill="#001a57">
-            <circle cx="80" cy="360" r="8"/><circle cx="270" cy="260" r="8"/><circle cx="465" cy="138" r="8"/><circle cx="655" cy="70" r="8"/><circle cx="880" cy="25" r="8"/>
-          </g>
-          <g fill="#227a4d">
-            <circle cx="80" cy="410" r="8"/><circle cx="270" cy="390" r="8"/><circle cx="465" cy="300" r="8"/><circle cx="655" cy="210" r="8"/><circle cx="880" cy="115" r="8"/>
-          </g>
-        </svg>
-      </div>
-      <div class="phase-labels">
-        <span>Discovery</span><span>Prototype</span><span>Pilot wins</span><span>Rollout</span><span>Scale</span>
-      </div>
-      <div class="legend">
-        <div class="legend-item"><span class="legend-line"></span> Technical capability</div>
-        <div class="legend-item"><span class="legend-line trust"></span> Trust / adoption</div>
-      </div>
-      <p class="note">Suggested label: “Representative indexed trend; not exact internal measurement.” Strongest chart for your self-assessment section.</p>
+      <div class="footer"><span>6 / 10</span><span>Technical execution</span></div>
     </section>
 
-    <section class="chart-card" id="chart5">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Option 5 · Leadership / Resistance</div>
-          <h2>Change Resistance Map</h2>
-          <p>Best candidate for Slide 9, or as a replacement for part of Slide 3. This shows that resistance was leadership data, not irrational behavior.</p>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Safe Execution</div>
+        <h2>Autonomy with accountable checkpoints.</h2>
+        <div class="grid three">
+          <div class="card">
+            <div class="section-label" style="color:var(--good)">Low risk · Agent-led</div>
+            <h3>Investigate</h3>
+            <p>Search, summarize, link evidence, compare to past incidents, and synthesize context.</p>
+          </div>
+          <div class="card">
+            <div class="section-label" style="color:var(--warn)">Medium risk · Human review</div>
+            <h3>Draft</h3>
+            <p>Create Linear tickets, draft runbooks, draft PRs, and recommend tests or remediations.</p>
+          </div>
+          <div class="card">
+            <div class="section-label" style="color:var(--danger)">High risk · Approval required</div>
+            <h3>Change production</h3>
+            <p>Merge, deploy, rollback, alter payment behavior, or make risk-sensitive decisions.</p>
+          </div>
         </div>
-        <span class="tag">2×2 management matrix</span>
+        <p class="quote">The goal was not blind trust. It was calibrated trust in a critical payments environment.</p>
       </div>
-
-      <div class="matrix">
-        <div class="matrix-label matrix-top">Higher perceived risk</div>
-        <div class="matrix-label matrix-bottom">Lower perceived risk</div>
-        <div class="matrix-label matrix-left">Rational / technical</div>
-        <div class="matrix-label matrix-right">Emotional / identity</div>
-
-        <div class="quadrant">
-          <h3>Rational + high risk</h3>
-          <span class="concern">“AI code is low quality”</span>
-          <span class="concern">“Too risky for payments”</span>
-          <span class="concern">“Who is accountable?”</span>
-          <p>Leadership response: guardrails, human review, rollback paths, defect tracking.</p>
-        </div>
-
-        <div class="quadrant">
-          <h3>Emotional + high risk</h3>
-          <span class="concern">“This will replace us”</span>
-          <span class="concern">“Metrics are surveillance”</span>
-          <span class="concern">“My craft is devalued”</span>
-          <p>Leadership response: psychological safety, metric boundaries, autonomy, transparent intent.</p>
-        </div>
-
-        <div class="quadrant">
-          <h3>Rational + lower risk</h3>
-          <span class="concern">“Another tool to learn”</span>
-          <span class="concern">“Setup friction”</span>
-          <span class="concern">“Will it fit my workflow?”</span>
-          <p>Leadership response: UI polish, local mode, docs, office hours, workflow integration.</p>
-        </div>
-
-        <div class="quadrant">
-          <h3>Emotional + lower risk</h3>
-          <span class="concern">“I don’t want to look behind”</span>
-          <span class="concern">“Everyone else gets it faster”</span>
-          <span class="concern">“I’m unsure where I fit”</span>
-          <p>Leadership response: coaching, early wins, peer examples, learning-safe environment.</p>
-        </div>
-      </div>
-      <p class="note">Suggested speaker point: “A good leader does not argue against fear; they manage the conditions that created it.”</p>
+      <div class="footer"><span>7 / 10</span><span>Guardrails</span></div>
     </section>
 
-    <section class="chart-card" id="chart6">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Option 6 · Project Assessment</div>
-          <h2>AI Work Product Mix</h2>
-          <p>Best candidate for Slide 8. This shows agents were producing operational artifacts, not just chat summaries.</p>
-        </div>
-        <span class="tag">Grouped horizontal bar chart</span>
-      </div>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Project Assessment</div>
+        <h2>Impact at scale, metrics anonymized.</h2>
+        <div class="impact-layout">
+          <div>
+            <div class="svg-box">
+              <svg viewBox="0 0 1100 300" role="img" aria-label="Debugging cycle time compression chart">
+                <text x="30" y="38" class="title-label">Representative investigation cycle time</text>
+                <line x1="310" y1="76" x2="1030" y2="76" class="gridline"/>
+                <line x1="310" y1="155" x2="1030" y2="155" class="gridline"/>
+                <text x="30" y="104" class="callout-label">Manual SDLC investigation</text>
+                <text x="30" y="183" class="callout-label">Agent-assisted investigation</text>
+                <rect x="310" y="82" width="690" height="44" rx="22" class="soft-fill"/>
+                <rect x="310" y="82" width="690" height="44" rx="22" class="accent-fill"/>
+                <rect x="310" y="161" width="690" height="44" rx="22" class="soft-fill"/>
+                <rect x="310" y="161" width="86" height="44" rx="22" class="good-fill"/>
+                <text x="1018" y="110" text-anchor="end" fill="#fffdf8" font-size="18" font-weight="900">6–48 hrs</text>
+                <text x="418" y="189" fill="#fffdf8" font-size="18" font-weight="900">5–30 min</text>
+                <text x="310" y="248" class="label-small">Shorter</text>
+                <text x="1000" y="248" class="label-small" text-anchor="end">Longer</text>
+                <line x1="310" y1="228" x2="1000" y2="228" class="axis"/>
+                <polygon points="1000,228 988,222 988,234" fill="rgba(0,26,87,.36)"/>
+              </svg>
+            </div>
+            <div class="metric-row">
+              <div class="metric"><div class="num">6–48h</div><p>Representative loop before</p></div>
+              <div class="arrow">→</div>
+              <div class="metric after"><div class="num">5–30m</div><p>Representative loop after</p></div>
+            </div>
+          </div>
 
-      <div class="column-labels">
-        <span></span><span>Before</span><span>After</span>
+          <div>
+            <div class="svg-box">
+              <svg viewBox="0 0 760 520" role="img" aria-label="AI work product mix grouped bar chart">
+                <line x1="210" y1="68" x2="210" y2="430" class="axis"/>
+                <line x1="210" y1="430" x2="720" y2="430" class="axis"/>
+                <g stroke="rgba(0,26,87,.10)" stroke-width="1">
+                  <line x1="337" y1="68" x2="337" y2="430"/>
+                  <line x1="465" y1="68" x2="465" y2="430"/>
+                  <line x1="592" y1="68" x2="592" y2="430"/>
+                  <line x1="720" y1="68" x2="720" y2="430"/>
+                </g>
+                <text x="210" y="462" class="label-small">0</text>
+                <text x="465" y="462" text-anchor="middle" class="label-small">50</text>
+                <text x="720" y="462" text-anchor="end" class="label-small">100</text>
+
+                <text x="24" y="112" class="callout-label">Summaries</text>
+                <rect x="210" y="86" width="112" height="20" rx="10" class="muted-fill"/>
+                <rect x="210" y="114" width="449" height="20" rx="10" class="accent-fill"/>
+
+                <text x="24" y="182" class="callout-label">Linear tickets</text>
+                <rect x="210" y="156" width="92" height="20" rx="10" class="muted-fill"/>
+                <rect x="210" y="184" width="398" height="20" rx="10" class="accent-fill"/>
+
+                <text x="24" y="252" class="callout-label">Draft PRs</text>
+                <rect x="210" y="226" width="31" height="20" rx="10" class="muted-fill"/>
+                <rect x="210" y="254" width="337" height="20" rx="10" class="accent-fill"/>
+
+                <text x="24" y="322" class="callout-label">Runbook updates</text>
+                <rect x="210" y="296" width="61" height="20" rx="10" class="muted-fill"/>
+                <rect x="210" y="324" width="316" height="20" rx="10" class="accent-fill"/>
+
+                <text x="24" y="392" class="callout-label">Remediation proposals</text>
+                <rect x="210" y="366" width="51" height="20" rx="10" class="muted-fill"/>
+                <rect x="210" y="394" width="418" height="20" rx="10" class="accent-fill"/>
+              </svg>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot gray"></span> Before</span>
+              <span class="legend-item"><span class="legend-dot"></span> After</span>
+            </div>
+          </div>
+        </div>
+        <p class="note">Exact service names, production metrics, incident counts, and internal efficiency figures are intentionally omitted due to the sensitivity of Coinbase payments infrastructure. Values are representative / indexed.</p>
       </div>
-      <div class="artifact-bars">
-        <div class="artifact-row">
-          <div class="artifact-label">Summaries</div>
-          <div class="paired-bar"><span style="width:22%"></span></div>
-          <div class="paired-bar after"><span style="width:88%"></span></div>
-        </div>
-        <div class="artifact-row">
-          <div class="artifact-label">Linear tickets</div>
-          <div class="paired-bar"><span style="width:18%"></span></div>
-          <div class="paired-bar after"><span style="width:78%"></span></div>
-        </div>
-        <div class="artifact-row">
-          <div class="artifact-label">Draft PRs</div>
-          <div class="paired-bar"><span style="width:6%"></span></div>
-          <div class="paired-bar after"><span style="width:66%"></span></div>
-        </div>
-        <div class="artifact-row">
-          <div class="artifact-label">Runbook updates</div>
-          <div class="paired-bar"><span style="width:12%"></span></div>
-          <div class="paired-bar after"><span style="width:62%"></span></div>
-        </div>
-        <div class="artifact-row">
-          <div class="artifact-label">Remediation proposals</div>
-          <div class="paired-bar"><span style="width:10%"></span></div>
-          <div class="paired-bar after"><span style="width:82%"></span></div>
-        </div>
-      </div>
-      <p class="note">Suggested label: “Relative indexed volume of agent-assisted artifacts; exact internal counts omitted.” This pairs well with the debugging compression chart.</p>
+      <div class="footer"><span>8 / 10</span><span>Project assessment</span></div>
     </section>
 
-    <section class="chart-card">
-      <div class="chart-header">
-        <div>
-          <div class="eyebrow">Recommendation</div>
-          <h2>Best set for the final deck</h2>
-          <p>To avoid overloading the 10-slide deck, I’d use three formal charts and keep the rest as optional backups.</p>
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Self-Assessment</div>
+        <h2>A working system is not the same as an adopted system.</h2>
+        <div class="grid two">
+          <div>
+            <div class="svg-box">
+              <svg viewBox="0 0 1100 520" role="img" aria-label="Technology versus trust adoption curve">
+                <g>
+                  <line x1="95" y1="80" x2="1010" y2="80" class="gridline"/>
+                  <line x1="95" y1="170" x2="1010" y2="170" class="gridline"/>
+                  <line x1="95" y1="260" x2="1010" y2="260" class="gridline"/>
+                  <line x1="95" y1="350" x2="1010" y2="350" class="gridline"/>
+                  <line x1="95" y1="440" x2="1010" y2="440" class="gridline"/>
+                  <line x1="95" y1="440" x2="1010" y2="440" class="axis"/>
+                  <line x1="95" y1="440" x2="95" y2="80" class="axis"/>
+                </g>
+                <text x="68" y="84" text-anchor="end" class="label-small">100</text>
+                <text x="68" y="264" text-anchor="end" class="label-small">50</text>
+                <text x="68" y="444" text-anchor="end" class="label-small">0</text>
+                <polyline points="120,368 335,260 550,150 765,105 980,88"
+                      fill="none" stroke="#001a57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="120,405 335,386 550,314 765,242 980,170"
+                      fill="none" stroke="#227a4d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <g fill="#001a57">
+                  <circle cx="120" cy="368" r="9"/><circle cx="335" cy="260" r="9"/><circle cx="550" cy="150" r="9"/><circle cx="765" cy="105" r="9"/><circle cx="980" cy="88" r="9"/>
+                </g>
+                <g fill="#227a4d">
+                  <circle cx="120" cy="405" r="9"/><circle cx="335" cy="386" r="9"/><circle cx="550" cy="314" r="9"/><circle cx="765" cy="242" r="9"/><circle cx="980" cy="170" r="9"/>
+                </g>
+                <text x="120" y="474" text-anchor="middle" class="label-small">Discovery</text>
+                <text x="335" y="474" text-anchor="middle" class="label-small">Prototype</text>
+                <text x="550" y="474" text-anchor="middle" class="label-small">Pilot wins</text>
+                <text x="765" y="474" text-anchor="middle" class="label-small">Rollout</text>
+                <text x="980" y="474" text-anchor="middle" class="label-small">Scale</text>
+                <text x="595" y="126" class="callout-label" fill="#001a57">Technical capability</text>
+                <text x="785" y="228" class="callout-label" fill="#227a4d">Trust / adoption</text>
+              </svg>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-line"></span> Technical capability</span>
+              <span class="legend-item"><span class="legend-line good"></span> Trust / adoption</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="matrix-grid">
+              <div class="quadrant">
+                <div class="q-title">Technical · high risk</div>
+                <span class="chip">AI code quality</span>
+                <span class="chip">Payments risk</span>
+                <span class="chip">Accountability</span>
+                <p class="q-note">Response: guardrails, review, rollback paths.</p>
+              </div>
+              <div class="quadrant">
+                <div class="q-title">Identity · high risk</div>
+                <span class="chip">Replacement fear</span>
+                <span class="chip">Surveillance</span>
+                <span class="chip">Loss of craft</span>
+                <p class="q-note">Response: psychological safety and transparent intent.</p>
+              </div>
+              <div class="quadrant">
+                <div class="q-title">Technical · lower risk</div>
+                <span class="chip">Tool fatigue</span>
+                <span class="chip">Setup friction</span>
+                <span class="chip">Workflow fit</span>
+                <p class="q-note">Response: UI polish, local mode, office hours.</p>
+              </div>
+              <div class="quadrant">
+                <div class="q-title">Identity · lower risk</div>
+                <span class="chip">Falling behind</span>
+                <span class="chip">Learning curve</span>
+                <span class="chip">Where do I fit?</span>
+                <p class="q-note">Response: coaching, peer wins, learning-safe environment.</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <span class="tag">Suggested edits</span>
+        <p class="note">My strength was empathy for resistance. My growth area was learning that technical proof alone does not create adoption; trust, coalition-building, and metric clarity have to be designed too.</p>
       </div>
-      <div class="grid three">
-        <div class="card">
-          <h3>Use Option 2</h3>
-          <p>Replace Slide 4’s current diagram with the more formal before/after context fragmentation chart.</p>
-        </div>
-        <div class="card">
-          <h3>Use Option 1</h3>
-          <p>Upgrade Slide 8 with the debugging cycle time compression chart.</p>
-        </div>
-        <div class="card">
-          <h3>Use Option 4 or 5</h3>
-          <p>For Slide 9, choose the adoption curve if you want more data-driven reflection, or the resistance map if you want stronger leadership framing.</p>
-        </div>
-      </div>
+      <div class="footer"><span>9 / 10</span><span>Self-assessment</span></div>
     </section>
-  </div>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Key Takeaways</div>
+        <h2>The SDLC is not gone. It is being reborn.</h2>
+        <div class="grid two">
+          <div class="card">
+            <div class="dense-list">
+              <div><span class="check">1</span><span>AI does not eliminate engineering judgment; it moves judgment upstream.</span></div>
+              <div><span class="check">2</span><span>The modern bottleneck is often context, not code.</span></div>
+              <div><span class="check">3</span><span>Adoption requires trust, not just capability.</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="dense-list">
+              <div><span class="check">4</span><span>Metrics must be handled carefully or they become surveillance.</span></div>
+              <div><span class="check">5</span><span>Psychological safety is a competitive advantage during technological disruption.</span></div>
+              <div><span class="check">6</span><span>Leaders must help people cross into the future, not just build the future.</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="quote">Engineers matter more, not less, when intelligent systems begin to operate inside the software lifecycle.</p>
+      </div>
+      <div class="footer"><span>10 / 10</span><span>Q&A</span></div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let index = 0;
+
+    function show(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, n) => s.classList.toggle('active', n === index));
+      history.replaceState(null, '', `#${index + 1}`);
+    }
+
+    function next() { show(index + 1); }
+    function prev() { show(index - 1); }
+
+    window.addEventListener('keydown', e => {
+      if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) next();
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) prev();
+      if (e.key === 'Home') show(0);
+      if (e.key === 'End') show(slides.length - 1);
+    });
+
+    window.addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      next();
+    });
+
+    const start = parseInt(location.hash.replace('#',''), 10);
+    if (!Number.isNaN(start)) show(start - 1);
+  </script>
 </body>
 </html>
